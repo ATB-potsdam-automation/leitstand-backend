@@ -53,8 +53,9 @@ class CoverageParams(BaseModel):
         default=None,
         gt=0,
         description=(
-            "Distance between the machine's wheels in metres, which the implement must at least "
-            "span. Absent on a plan made before it was recorded."
+            "Distance between the wheels in metres of the robot the plan was made for, as its "
+            "factsheet stated it at planning time. Absent when planned without a robot or on a "
+            "plan made before it was recorded."
         ),
     )
     linear_curv_change: float | None = Field(
@@ -142,7 +143,7 @@ class CoveragePlan(BaseModel):
     )
     metrics: CoverageMetrics
     planner_version: str = Field(
-        min_length=1, description="Planner name and version, e.g. 'fields2cover 1.2.1'."
+        min_length=1, description="Planner name and version, e.g. 'fields2cover v1.2.1, planner 2'."
     )
 
 

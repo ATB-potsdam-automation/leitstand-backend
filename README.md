@@ -121,10 +121,10 @@ bare-value file per secret under `secrets/` (`/run/secrets` in Docker), in that 
 | `LEITSTAND_CORS_ORIGINS` | empty | comma-separated or JSON list (middleware added only when non-empty) |
 | `LEITSTAND_LLM_BASE_URL` | `http://localhost:8000/v1` | any OpenAI-compatible endpoint |
 | `LEITSTAND_LLM_API_KEY` | unset | API key, if the endpoint needs one; normally `secrets/leitstand_llm_api_key` |
-| `LEITSTAND_LLM_MODEL` | `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` | model name |
+| `LEITSTAND_LLM_MODEL` | `vllm:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning` | `<provider>:<model>`. The provider shapes the requests for that server, for example `vllm`, `ollama` or `openrouter`, and `openai-chat` for any other OpenAI-compatible server. `LEITSTAND_LLM_BASE_URL` names the server |
 | `LEITSTAND_LLM_CONNECT_TIMEOUT_S` | `3` | connect timeout |
 | `LEITSTAND_LLM_READ_TIMEOUT_S` | `60` | read timeout |
-| `LEITSTAND_LLM_REASONING` | `off` | `off` disables the model's chain of thought |
+| `LEITSTAND_LLM_REASONING` | `off` | `off` disables the model's chain of thought through a chat template flag, which only vLLM is known to read |
 | `LEITSTAND_CHAT_ENABLED` | `true` | expose `POST /api/v1/chat` |
 | `LEITSTAND_CHAT_MAX_TOOL_CALLS` | `10` | max tool calls per turn |
 | `LEITSTAND_MCP_SERVERS_FILE` | unset | external MCP servers for the AI assistant, see below. Unset means none |
@@ -195,7 +195,7 @@ and add a server: [`mcp-servers/README.md`](mcp-servers/README.md).
 
 | Key | Description |
 |---|---|
-| `<name>` | Server name. The AI assistant sees each tool as `<name>_<tool>`, for example `weather_daily_forecast`. Lower-case letters and digits, starting with a letter, at most 24 characters, not starting with `leitstand`. |
+| `<name>` | Server name. The AI assistant sees each tool as `<name>_<tool>`, for example `weather_daily_forecast`. Lower-case letters and digits, starting with a letter, at most 24 characters. The name must not equal the first word of a backend tool name, such as `list` from `list_robots`, because a server tool could then get the same name as a backend tool. Such a server is skipped and logged. |
 | `url` | Streamable HTTP endpoint. |
 | `allowed_tools` | Tools the AI assistant may use, named without the prefix. `*` matches any characters, so `"*"` allows every tool and `"get_*"` every tool starting with `get_`. At most 39 characters each, 64 including the prefix. |
 | `timeout` | Timeout per call in milliseconds, at most 60000. Default 10000. |

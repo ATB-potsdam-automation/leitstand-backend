@@ -24,9 +24,6 @@ from leitstand_backend.infrastructure.provenance import (
     tool_call_provenance,
 )
 
-# The prefix the AI assistant sees the backend's own tools under, so no server may take it.
-DOMAIN_TOOL_PREFIX = "leitstand"
-
 # The key the agent packs each call's approval provenance under, in the MCP request metadata. Both
 # ends must agree on it, so it lives here with the server that reads it.
 CALL_PROVENANCE_KEY = "leitstand"
@@ -134,11 +131,11 @@ _WHEN_TO_CALL = {
         "name defaults to the field's, so the one value to ask the operator for is the "
         "implement's working width. Never substitute the robot's own width for it, and never "
         "guess it from anything you read elsewhere. "
-        "The robot id is required and has no default. Take it from list_robots and never from a "
-        "name the operator speaks: robots carry no name, so what they call a machine is not its "
-        "id, and nothing here resolves one to the other. The robot you name decides the plan's "
-        "shape, because its declared turning radius is what every turn is laid out to, and is "
-        "also the headland unless the operator states one. Say which robot you used. "
+        "The robot id is required and has no default. Call list_robots yourself and use the id it "
+        "returns for the robot the operator means. Never ask the operator for an id, but if more "
+        "than one robot could be meant, name them and ask which one. The robot you name decides "
+        "the plan's shape, because its declared turning radius is what every turn is laid out "
+        "to, and is also the headland unless the operator states one. Say which robot you used. "
         "To change an existing path, pass its coverage stage's id as replan: a path is "
         "re-derived rather than edited, and without it you leave the operator holding two "
         "missions for one field. The mission keeps its id, its name, its other stages and "
@@ -175,12 +172,12 @@ def _add_agent_hints(route, component) -> None:
 
 
 def requires_approval(tool_name: str) -> bool:
-    """Whether a tool must wait for the operator, given the bare or the prefixed name.
+    """Return whether a tool must wait for the operator's approval.
 
     Denies by default, so a tool nobody classified costs an approval card rather than an
     unauthorised fleet change. Deciding from the write list would invert that.
     """
-    return tool_name.removeprefix(f"{DOMAIN_TOOL_PREFIX}_") not in _READ_TOOLS
+    return tool_name not in _READ_TOOLS
 
 
 _ROUTE_MAPS = [
